@@ -4,6 +4,8 @@ import {
   PLACEHOLDER,
   RequestBuildError,
   buildRequest,
+  kiroToolName,
+  toolNameReverseMap,
   sanitizeSchema,
   toolInputSchema,
   type ChatMessage,
@@ -174,9 +176,35 @@ test('images go on the user message as base64 with the bare format', () => {
   ]);
 });
 
-test('tool names longer than 64 characters are rejected', () => {
+test('tool names longer than 64 characters get a stable short alias that maps back', () => {
+  const long = 'activate_fallback_mcp_litellm-mcp-s_PagmonDev-list_pyroscope_label_names_1';
+  const alias = kiroToolName(long);
+  assert.ok(alias.length <= 64);
+  assert.equal(alias, kiroToolName(long));
+  assert.notEqual(alias, kiroToolName(long + '2'));
+  assert.equal(kiroToolName('short'), 'short');
+  assert.equal(toolNameReverseMap([long, 'short']).get(alias), long);
+
+  const body = build({
+    tools: [{ name: long, description: 'd' }],
+    messages: [
+      user('hi'),
+      { role: 'assistant', parts: [{ type: 'toolCall', id: 't1', name: long, input: {} }] },
+      { role: 'user', parts: [{ type: 'toolResult', id: 't1', text: 'ok' }] },
+    ],
+  }) as unknown as {
+    conversationState: {
+      history: Array<{ assistantResponseMessage?: { toolUses?: Array<{ name: string }> } }>;
+      currentMessage: { userInputMessage: { userInputMessageContext: { tools: Array<{ toolSpecification: { name: string } }> } } };
+    };
+  };
+  assert.equal(body.conversationState.currentMessage.userInputMessage.userInputMessageContext.tools[0]!.toolSpecification.name, alias);
+  assert.equal(body.conversationState.history[1]!.assistantResponseMessage!.toolUses![0]!.name, alias);
+});
+
+test('colliding aliases are rejected', () => {
   assert.throws(
-    () => build({ tools: [{ name: 'x'.repeat(65), description: 'd' }], messages: [user('hi')] }),
+    () => build({ tools: [{ name: 'a', description: 'd' }, { name: 'a', description: 'd' }], messages: [user('hi')] }),
     RequestBuildError,
   );
 });

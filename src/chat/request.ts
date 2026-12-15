@@ -3,6 +3,8 @@
 // Body shape and structural rules follow what the backend accepts (verified on 2026-10-21, and
 // the kirogo project's notes). Breaking them gives "Improperly formed request.".
 
+import { createHash } from 'node:crypto';
+
 export type ChatPart =
   | { type: 'text'; text: string }
   | { type: 'image'; mimeType: string; data: Uint8Array }
@@ -33,6 +35,23 @@ export interface BuildOptions {
 export const PLACEHOLDER = '(no content)';
 export const MAX_TOOL_NAME_LENGTH = 64;
 const ORIGIN = 'AI_EDITOR';
+
+/** Deterministic short alias for names over the backend limit (prefix + 8 hex of SHA-256). */
+export function kiroToolName(name: string): string {
+  if (name.length <= MAX_TOOL_NAME_LENGTH) return name;
+  const hash = createHash('sha256').update(name).digest('hex').slice(0, 8);
+  return `${name.slice(0, MAX_TOOL_NAME_LENGTH - 9)}_${hash}`;
+}
+
+/** Maps aliases back to the original names (only entries that were shortened). */
+export function toolNameReverseMap(names: string[]): Map<string, string> {
+  const map = new Map<string, string>();
+  for (const n of names) {
+    const alias = kiroToolName(n);
+    if (alias !== n) map.set(alias, n);
+  }
+  return map;
+}
 
 export class RequestBuildError extends Error {
   constructor(message: string) {
@@ -203,20 +222,25 @@ function assistantMessage(turn: AssistantTurn): Record<string, unknown> {
 }
 
 export function buildRequest(opts: BuildOptions): Record<string, unknown> {
-  const tools = (opts.tools ?? []).map((t) => {
-    if (t.name.length > MAX_TOOL_NAME_LENGTH) {
-      throw new RequestBuildError(`tool name longer than ${MAX_TOOL_NAME_LENGTH} characters: ${t.name}`);
-    }
-    return {
-      toolSpecification: {
-        name: t.name,
-        description: t.description.trim() || `Tool: ${t.name}`,
-        inputSchema: { json: toolInputSchema(t.inputSchema) },
-      },
-    };
-  });
+  const tools = (opts.tools ?? []).map((t) => ({
+    toolSpecification: {
+      name: kiroToolName(t.name),
+      description: t.description.trim() || `Tool: ${t.name}`,
+      inputSchema: { json: toolInputSchema(t.inputSchema) },
+    },
+  }));
+  const seen = new Set<string>();
+  for (const t of tools) {
+    const n = t.toolSpecification.name;
+    if (seen.has(n)) throw new RequestBuildError(`duplicate tool name after shortening: ${n}`);
+    seen.add(n);
+  }
 
-  const { system, turns } = toTurns(opts.messages, tools.length > 0);
+  const messages = opts.messages.map((m) => ({
+    ...m,
+    parts: m.parts.map((p) => (p.type === 'toolCall' ? { ...p, name: kiroToolName(p.name) } : p)),
+  }));
+  const { system, turns } = toTurns(messages, tools.length > 0);
   // The backend rejects or ignores a systemPrompt field: fold it into the first user turn.
   if (system) {
     const first = turns[0] as UserTurn;

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.2 — 2026-12-15
+
+### Fixed
+
+- Chat requests no longer fail with "tool name longer than 64 characters" when a tool name
+  exceeds the backend limit (common with MCP tools, whose names VS Code prefixes). Long names
+  are sent to Kiro as a short, stable alias and mapped back to the original name in the
+  response.
+
 ## 0.2.1 — 2026-12-15
 
 ### Fixed

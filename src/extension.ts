@@ -9,7 +9,7 @@ import { LoginSettingsError, buildInstallCommand, buildLoginArgs, isCliInstalled
 import { formatHoursMinutes } from './auth/redact.ts';
 import { SessionTracker, type SessionRecord } from './auth/session.ts';
 import { FirstOutputTimeoutError, streamChat } from './chat/client.ts';
-import { RequestBuildError, buildRequest } from './chat/request.ts';
+import { RequestBuildError, buildRequest, toolNameReverseMap } from './chat/request.ts';
 import { KiroStreamError } from './chat/response.ts';
 import { TurnUsageTracker, estimateContextTokens, interactionKey } from './chat/turnUsage.ts';
 import { fromVsCodeMessages, fromVsCodeTools } from './chat/vscodeMessages.ts';
@@ -251,6 +251,7 @@ export function activate(context: vscode.ExtensionContext): void {
         progress.report(new ThinkingPart('', undefined, { vscode_reasoning_done: true }));
       };
 
+      const originalToolNames = toolNameReverseMap(tools.map((t) => t.name));
       const abort = new AbortController();
       const cancel = token.onCancellationRequested(() => abort.abort());
       const started = Date.now();
@@ -284,7 +285,7 @@ export function activate(context: vscode.ExtensionContext): void {
               break;
             case 'toolCall':
               closeThinking();
-              progress.report(new vscode.LanguageModelToolCallPart(event.id, event.name, event.input));
+              progress.report(new vscode.LanguageModelToolCallPart(event.id, originalToolNames.get(event.name) ?? event.name, event.input));
               break;
             case 'end': {
               closeThinking();
