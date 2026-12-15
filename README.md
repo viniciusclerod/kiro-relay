@@ -54,26 +54,15 @@ this declaration enable the extension by default when it is installed in the hos
 profile. Sign in with `kiro-cli` on that host; a development extension running through F5 in
 a Dev Container is not automatically loaded in the Agents window.
 
-Use **Kiro Relay: Open Status Panel in Editor** to open the status content in a webview tab
-with the same account, credit and interaction details as the sidebar panel.
+In Agents, the **Kiro Relay** view opens in the right-hand side bar, next to the other
+session tools. Run **Kiro Relay: Toggle Status Panel** from the command palette to open or
+close it. Nothing is added to the editor area.
 
-**Kiro Relay: Toggle Chat Status Panel** always toggles the editor tab and is available in
-the Agents command palette. **Toggle Status Panel** prefers the standard sidebar view,
-falling back to the editor tab when the sidebar is unavailable.
-
-In Agents, the Kiro Relay icon appears in the right-hand editor header through the public
-`editor/title` menu. It uses the editor-only Toggle: click it to open the Kiro status tab
-and click again to close that tab. Other tabs are not closed. Keep **Changes** or another
-tab open so the header and its button remain available after closing the Kiro tab. Closing
-all right-hand tabs removes the header; use the command palette to reopen the panel then.
-
-The `chat/input/status` button is not contributed. In VS Code 1.145.2 it rendered below the
-Agents input and clicking it failed with `Converting circular structure to JSON`: the host
-forwarded a circular widget context through command RPC before the extension handler ran.
-The editor-header route avoids that broken chat-toolbar context.
+**Kiro Relay: Open Status Panel in Editor** is available in the command palette if you want
+the same content in a webview tab. It is never opened automatically.
 
 If the panel does not appear, run **Kiro Relay: Manage**, choose **Show log**, and check
-the `status panel:` entries for command execution, VS Code version and editor visibility.
+the `status panel:` entries for the selected action and VS Code version.
 
 Declaring support does not force either panel to open. An explicit
 `extensions.supportAgentsWindow` override can still disable the extension there.
@@ -113,8 +102,7 @@ Declaring support does not force either panel to open. An explicit
 |---|---|
 | `Kiro Relay: Manage` | Menu with the connection state and every action below; also available from the status panel |
 | `Kiro Relay: Toggle Status Panel` | Opens or closes the Kiro Relay view in the secondary side bar (next to Chat); also available by clicking the status bar icon |
-| `Kiro Relay: Toggle Chat Status Panel` | Opens or closes only the Kiro status editor tab in Agents; also available from the right-hand editor header |
-| `Kiro Relay: Open Status Panel in Editor` | Opens the same status content in a webview editor tab using the public VS Code API |
+| `Kiro Relay: Open Status Panel in Editor` | Opens the same status content in a webview editor tab (only when you run it) |
 | `Kiro Relay: Sign In with kiro-cli` | Opens `kiro-cli login` with the `kirorelay.login.*` settings; offers installation if the executable is missing |
 | `Kiro Relay: Refresh Credit Usage` | Fetches your credit usage again (it also refreshes every 5 minutes and after answers) |
 | `Kiro Relay: Refresh Models` | Fetches the model list again (it is cached for one hour) |

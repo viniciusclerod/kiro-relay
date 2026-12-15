@@ -386,25 +386,21 @@ export function activate(context: vscode.ExtensionContext): void {
       renderView();
     },
   });
-  async function toggleStatusPanel(preferEditor = false): Promise<void> {
-    const commands = preferEditor ? [] : await vscode.commands.getCommands();
+  async function toggleStatusPanel(): Promise<void> {
+    const commands = await vscode.commands.getCommands();
     const action = panelToggleAction({
       sidebarVisible: panelView?.visible === true,
       sidebarAvailable: commands.includes('kirorelay.statusPanel.focus'),
       editorVisible: editorPanel?.visible === true,
-      preferEditor,
     });
-    log(`status panel: ${action}; source=${preferEditor ? 'chat' : 'status'}, vscode=${vscode.version}`);
+    log(`status panel: ${action}; vscode=${vscode.version}`);
     switch (action) {
       case 'close-sidebar':
         await vscode.commands.executeCommand('workbench.action.closeAuxiliaryBar');
         break;
       case 'open-sidebar':
         await vscode.commands.executeCommand('kirorelay.statusPanel.focus');
-        if (!panelView?.visible) {
-          log('status panel: sidebar focus did not reveal a view; opening editor panel');
-          await vscode.commands.executeCommand('kirorelay.openPanelInEditor');
-        }
+        if (!panelView?.visible) log('status panel: sidebar focus did not reveal the view');
         break;
       case 'close-editor':
         editorPanel?.dispose();
@@ -415,7 +411,6 @@ export function activate(context: vscode.ExtensionContext): void {
     }
   }
   const togglePanel = vscode.commands.registerCommand('kirorelay.togglePanel', () => toggleStatusPanel());
-  const toggleChatPanel = vscode.commands.registerCommand('kirorelay.toggleChatPanel', () => toggleStatusPanel(true));
   const openPanelInEditor = vscode.commands.registerCommand('kirorelay.openPanelInEditor', () => {
     log(`status panel: editor command received; existing=${editorPanel !== undefined}`);
     if (editorPanel) {
@@ -912,7 +907,6 @@ export function activate(context: vscode.ExtensionContext): void {
     refreshUsageCmd,
     refreshPanelCmd,
     togglePanel,
-    toggleChatPanel,
     openPanelInEditor,
     { dispose: () => editorPanel?.dispose() },
     panelProvider,

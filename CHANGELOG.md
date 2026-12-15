@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.1 — 2026-12-15
+
+### Fixed
+
+- In the Agents window, the status panel no longer opens as a tab in the central editor area.
+  It stays in the right-hand side bar view. Toggle Status Panel no longer falls back to an
+  editor tab when the sidebar view does not appear; it logs the problem instead.
+
+### Removed
+
+- The **Toggle Chat Status Panel** command and the Kiro Relay button in the Agents editor
+  header. **Open Status Panel in Editor** remains, as an explicit command only.
+
 ## 0.2.0 — 2026-11-09
 
 ### Added
@@ -28,12 +41,6 @@
 
 ### Known Limitations
 
-- In Agents, keep **Changes** or another right-hand editor tab open so the Toggle button
-  remains available after closing the Kiro tab. Closing every tab removes the header;
-  the command palette can still reopen the status panel.
-- No button is contributed to `chat/input/status`: VS Code 1.145.2 renders it outside the
-  Agents input and fails to serialize its circular widget argument before invoking extension
-  commands. The editor-header button avoids this host issue.
 - Agents uses the host's kiro-cli credentials. F5 development in a Dev Container does not
   automatically load the extension or share its login with the host's Agents window.
 

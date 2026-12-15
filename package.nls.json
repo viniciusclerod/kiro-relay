@@ -6,7 +6,6 @@
   "command.refreshModels.title": "Refresh Models",
   "command.manage.title": "Manage",
   "command.togglePanel.title": "Toggle Status Panel",
-  "command.toggleChatPanel.title": "Toggle Chat Status Panel",
   "command.openPanelInEditor.title": "Open Status Panel in Editor",
   "view.statusPanel.name": "Status",
   "config.cli.path.description": "Path to the kiro-cli executable (used for token renewal, sign-in and diagnostics).",

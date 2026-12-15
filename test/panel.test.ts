@@ -20,37 +20,20 @@ test('status view targets a valid container in the secondary side bar', () => {
   assert.ok(readFileSync(new URL(`../${view.icon}`, import.meta.url)).length > 0);
 });
 
-test('Agents editor title contributes the editor-only Toggle without the broken input status button', () => {
+test('manifest does not add an editor-title button that opens the panel in the editor area', () => {
   const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
-  const command = manifest.contributes.commands.find(
-    (command: { command: string }) => command.command === 'kirorelay.toggleChatPanel',
+  assert.equal(
+    manifest.contributes.commands.find((c: { command: string }) => c.command === 'kirorelay.toggleChatPanel'),
+    undefined,
   );
-  assert.ok(command);
-  assert.equal(command.icon, '$(kirorelay-logo)');
-  assert.ok(manifest.contributes.icons['kirorelay-logo']);
-  assert.deepEqual(manifest.contributes.menus['editor/title'], [{
-    command: command.command,
-    when: 'isSessionsWindow',
-    group: 'navigation@20',
-  }]);
+  assert.equal(manifest.contributes.menus['editor/title'], undefined);
   assert.equal(manifest.contributes.menus['chat/input/status'], undefined);
-  assert.equal(command.title, '%command.toggleChatPanel.title%');
-  assert.deepEqual(manifest.contributes.menus.commandPalette, [{ command: command.command, when: 'isSessionsWindow' }]);
   assert.equal(manifest.enabledApiProposals, undefined);
 });
 
 test('toggle opens or closes the editor panel when the sidebar focus command is missing', () => {
   assert.equal(panelToggleAction({ sidebarVisible: false, sidebarAvailable: false, editorVisible: false }), 'open-editor');
   assert.equal(panelToggleAction({ sidebarVisible: false, sidebarAvailable: false, editorVisible: true }), 'close-editor');
-});
-
-test('chat Toggle opens and closes the editor even when a sidebar view is available', () => {
-  for (const sidebarVisible of [false, true]) {
-    for (const sidebarAvailable of [false, true]) {
-      assert.equal(panelToggleAction({ sidebarVisible, sidebarAvailable, editorVisible: false, preferEditor: true }), 'open-editor');
-      assert.equal(panelToggleAction({ sidebarVisible, sidebarAvailable, editorVisible: true, preferEditor: true }), 'close-editor');
-    }
-  }
 });
 
 test('toggle preserves sidebar behavior when its focus command is registered', () => {

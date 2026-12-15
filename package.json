@@ -2,7 +2,7 @@
   "name": "kiro-relay",
   "displayName": "%displayName%",
   "description": "%description%",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "publisher": "viniciusclerod",
   "license": "MIT",
   "preview": true,
@@ -70,12 +70,6 @@
         "icon": "$(kirorelay-logo)"
       },
       {
-        "command": "kirorelay.toggleChatPanel",
-        "title": "%command.toggleChatPanel.title%",
-        "category": "Kiro Relay",
-        "icon": "$(kirorelay-logo)"
-      },
-      {
         "command": "kirorelay.openPanelInEditor",
         "title": "%command.openPanelInEditor.title%",
         "category": "Kiro Relay"
@@ -112,17 +106,9 @@
       }
     ],
     "menus": {
-      "editor/title": [
-        {
-          "command": "kirorelay.toggleChatPanel",
-          "when": "isSessionsWindow",
-          "group": "navigation@20"
-        }
-      ],
       "commandPalette": [
         {
-          "command": "kirorelay.toggleChatPanel",
-          "when": "isSessionsWindow"
+          "command": "kirorelay.openPanelInEditor"
         }
       ]
     },
